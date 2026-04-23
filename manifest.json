@@ -1,0 +1,35 @@
+{
+  "manifest_version": 3,
+  "name": "Stormy AI Assistant",
+  "version": "1.0",
+  "description": "A floating AI assistant overlay for every website.",
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "activeTab",
+    "scripting"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "css": ["style.css"],
+      "js": ["content.js"]
+    }
+  ],
+  "action": {
+    "default_title": "Stormy AI Assistant"
+  },
+  "commands": {
+    "toggle-chat": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+Y",
+        "mac": "Command+Shift+Y"
+      },
+      "description": "Toggle Stormy AI Chat"
+    }
+  }
+}

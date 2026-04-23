@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Stormy AI</title>
+    <style>
+/* Stormy AI Floating Button */
+#stormy-ai-fab,
+#stormy-ai-overlay,
+#stormy-ai-overlay * {
+  box-sizing: border-box;
+}
+
+@keyframes stormyFloat {
+  0% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+  100% { transform: translateY(0); }
+}
+
+#stormy-ai-fab {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  cursor: pointer;
+  z-index: 2147483647; /* Extremely high z-index to stay on top */
+  display: none;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  padding: 0;
+  margin: 0;
+  opacity: 0; /* Invisible */
+  animation: stormyFloat 3s ease-in-out infinite;
+}
+
+#stormy-ai-fab:hover {
+  background: rgba(255, 255, 255, 0.25);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+  transform: scale(1.1);
+  animation-play-state: paused;
+}
+
+#stormy-ai-fab svg {
+  width: 14px;
+  height: 14px;
+  fill: white;
+}
+
+/* Stormy AI Chat Overlay */
+#stormy-ai-overlay {
+  position: fixed;
+  bottom: 80px;
+  right: 20px;
+  width: 320px;
+  height: 450px;
+  background-color: rgba(15, 15, 20, 0.6);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  display: flex;
+  flex-direction: column;
+  z-index: 2147483647;
+  overflow: hidden;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(20px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+#stormy-ai-overlay.stormy-ai-active {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+/* Chat Header */
+#stormy-ai-header {
+  background: transparent;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  color: white;
+  padding: 16px 20px;
+  font-size: 16px;
+  font-weight: 600;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: grab;
+  user-select: none;
+  margin: 0;
+}
+
+#stormy-ai-header:active {
+  cursor: grabbing;
+}
+
+#stormy-ai-close {
+  background: transparent;
+  border: none;
+  color: white;
+  font-size: 24px;
+  cursor: pointer;
+  line-height: 1;
+  padding: 0;
+  outline: none;
+}
+
+#stormy-ai-close:hover {
+  color: #f1f1f1;
+}
+
+/* Chat Messages Area */
+#stormy-ai-messages {
+  flex: 1;
+  padding: 16px;
+  overflow-y: auto;
+  background-color: transparent;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+}
+
+.stormy-ai-message {
+  max-width: 85%;
+  padding: 10px 14px;
+  border-radius: 18px;
+  font-size: 14px;
+  line-height: 1.5;
+  word-wrap: break-word;
+  margin: 0;
+}
+
+.stormy-ai-message.user {
+  align-self: flex-end;
+  background: linear-gradient(135deg, rgba(110, 142, 251, 0.8), rgba(167, 119, 227, 0.8));
+  color: white;
+  border-bottom-right-radius: 4px;
+}
+
+.stormy-ai-message.ai {
+  align-self: flex-start;
+  background-color: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  color: white;
+  border-bottom-left-radius: 4px;
+}
+
+.stormy-ai-thinking {
+  font-style: italic;
+  color: #888;
+  padding: 10px 14px;
+  margin: 0;
+  font-size: 13px;
+}
+
+/* Chat Input Area */
+#stormy-ai-input-container {
+  display: flex;
+  padding: 12px;
+  background-color: transparent;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  align-items: center;
+  margin: 0;
+}
+
+#stormy-ai-input {
+  flex: 1;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 20px;
+  padding: 10px 16px;
+  font-size: 14px;
+  outline: none;
+  font-family: inherit;
+  margin: 0;
+  background: rgba(0, 0, 0, 0.2);
+  color: white;
+}
+
+#stormy-ai-input::placeholder {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+#stormy-ai-input:focus {
+  border-color: rgba(255, 255, 255, 0.5);
+  background: rgba(0, 0, 0, 0.4);
+}
+
+#stormy-ai-send {
+  background: #6e8efb;
+  border: none;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  margin-left: 10px;
+  color: white;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  outline: none;
+  transition: background 0.2s ease;
+}
+
+#stormy-ai-send:hover {
+  background: #5b7be4;
+}
+
+#stormy-ai-send svg {
+  width: 20px;
+  height: 20px;
+  fill: white;
+}
+
+</style>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        background: transparent;
+      }
+      /* Ensure the overlay covers the electron window */
+      #stormy-ai-overlay {
+        position: absolute;
+        bottom: 20px;
+        right: 20px;
+        opacity: 1;
+        pointer-events: auto;
+        transform: none;
+      }
+      /* Hide the floating button in desktop mode, rely on shortcut */
+      #stormy-ai-fab {
+        display: none !important;
+      }
+      /* Draggable region for Electron */
+      #stormy-ai-header {
+        -webkit-app-region: drag;
+      }
+      #stormy-ai-close {
+        -webkit-app-region: no-drag;
+      }
+      #stormy-ai-input-container * {
+        -webkit-app-region: no-drag;
+      }
+    </style>
+</head>
+<body>
+    <div id="stormy-ai-overlay">
+      <div id="stormy-ai-header">
+        <span>Stormy AI</span>
+        <button id="stormy-ai-close">&times;</button>
+      </div>
+      <div id="stormy-ai-messages">
+        <div class="stormy-ai-message ai">Hello! I am Stormy AI. Press Ctrl+Shift+Y to toggle me!</div>
+      </div>
+      <div id="stormy-ai-input-container">
+        <input type="text" id="stormy-ai-input" placeholder="Give us a task..." autocomplete="off" />
+        <button id="stormy-ai-send">
+          <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+        </button>
+      </div>
+    </div>
+    
+    <script src="renderer.js"></script>
+</body>
+</html>
